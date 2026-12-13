@@ -2,14 +2,9 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent / "www"
-ASSETS = {
-    "/": ("index.html", "text/html; charset=utf-8"),
-    "/index.html": ("index.html", "text/html; charset=utf-8"),
-    "/styl.css": ("styl.css", "text/css; charset=utf-8"),
-    "/lew.png": ("lew.png", "image/png"),
-}
+ASSETS = {'/': ('index.html', 'text/html; charset=utf-8'), '/assets/index.css': ('assets/index.css', 'text/css; charset=utf-8'), '/index.html': ('index.html', 'text/html; charset=utf-8'), '/assets/blog.css': ('assets/blog.css', 'text/css; charset=utf-8'), '/blog.html': ('blog.html', 'text/html; charset=utf-8'), '/assets/kontakt.css': ('assets/kontakt.css', 'text/css; charset=utf-8'), '/kontakt.html': ('kontakt.html', 'text/html; charset=utf-8'), '/assets/dokumenty.css': ('assets/dokumenty.css', 'text/css; charset=utf-8'), '/dokumenty.html': ('dokumenty.html', 'text/html; charset=utf-8'), '/assets/licencja.css': ('assets/licencja.css', 'text/css; charset=utf-8'), '/licencja.html': ('licencja.html', 'text/html; charset=utf-8'), '/assets/logowanie.css': ('assets/logowanie.css', 'text/css; charset=utf-8'), '/logowanie.html': ('logowanie.html', 'text/html; charset=utf-8'), '/assets/rejestracja.css': ('assets/rejestracja.css', 'text/css; charset=utf-8'), '/rejestracja.html': ('rejestracja.html', 'text/html; charset=utf-8'), '/assets/pobierz.css': ('assets/pobierz.css', 'text/css; charset=utf-8'), '/pobierz.html': ('pobierz.html', 'text/html; charset=utf-8'), '/assets/panel-opis.css': ('assets/panel-opis.css', 'text/css; charset=utf-8'), '/panel-opis.html': ('panel-opis.html', 'text/html; charset=utf-8'), '/materialy/Kasacja-Monitoring-prywatnosc.html': ('materialy/Kasacja-Monitoring-prywatnosc.html', 'text/html; charset=utf-8'), '/materialy/Kasacja-Monitoring-rodo.html': ('materialy/Kasacja-Monitoring-rodo.html', 'text/html; charset=utf-8'), '/materialy/Kasacja-Monitoring-konstytucja.html': ('materialy/Kasacja-Monitoring-konstytucja.html', 'text/html; charset=utf-8'), '/materialy/Kasacja-Monitoring-sad.html': ('materialy/Kasacja-Monitoring-sad.html', 'text/html; charset=utf-8'), '/materialy/Kasacja-Monitoring-reklamy.html': ('materialy/Kasacja-Monitoring-reklamy.html', 'text/html; charset=utf-8'), '/materialy/Kasacja-Monitoring-cookies.html': ('materialy/Kasacja-Monitoring-cookies.html', 'text/html; charset=utf-8')}
 HEADERS = [
-    ("Content-Security-Policy", "default-src 'none'; style-src 'self'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"),
+    ("Content-Security-Policy", "default-src 'none'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"),
     ("X-Content-Type-Options", "nosniff"),
     ("Referrer-Policy", "no-referrer"),
     ("Cache-Control", "no-cache"),
@@ -26,6 +21,8 @@ def app(environ, start_response):
     elif path in ASSETS:
         filename, content_type = ASSETS[path]
         status, body = "200 OK", (ROOT / filename).read_bytes()
+        if filename.startswith("materialy/"):
+            extra.append(("Content-Disposition", f'attachment; filename="{Path(filename).name}"'))
     elif path == "/healthz":
         status, content_type, body = "200 OK", "text/plain", b"ok\n"
     else:
