@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 
 
 ROOT = Path(__file__).resolve().parent / "www"
@@ -10,6 +11,13 @@ ASSETS.update({
     "/materialy/Kasacja-Monitoring-reklamy.pdf": ("materialy/Kasacja-Monitoring-reklamy.pdf", "application/pdf"),
     "/materialy/Kasacja-Monitoring-rodo.pdf": ("materialy/Kasacja-Monitoring-rodo.pdf", "application/pdf"),
     "/materialy/Kasacja-Monitoring-sad.pdf": ("materialy/Kasacja-Monitoring-sad.pdf", "application/pdf"),
+})
+INTRO_FILM = "/intro-kasacji/intro.mp4"
+HOMEPAGES = {"/", "/index.html"}
+ASSETS.update({
+    "/intro-kasacji/intro.css": ("intro-kasacji/intro.css", "text/css; charset=utf-8"),
+    "/intro-kasacji/intro.js": ("intro-kasacji/intro.js", "text/javascript; charset=utf-8"),
+    INTRO_FILM: ("intro-kasacji/intro.mp4", "video/mp4"),
 })
 HEADERS = [
     ("Content-Security-Policy", "default-src 'none'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"),
@@ -29,11 +37,29 @@ def app(environ, start_response):
     elif path in ASSETS:
         filename, content_type = ASSETS[path]
         status, body = "200 OK", (ROOT / filename).read_bytes()
+        if path == INTRO_FILM:
+            size = len(body)
+            extra.append(("Accept-Ranges", "bytes"))
+            span = re.fullmatch(r"bytes=(\d{0,16})-(\d{0,16})", environ.get("HTTP_RANGE", ""))
+            if span and any(span.groups()):
+                first, last = span.groups()
+                begin = int(first) if first else max(0, size-int(last))
+                end = min(size-1,int(last)) if first and last else size-1
+                if 0 <= begin <= end < size:
+                    status, body = "206 Partial Content", body[begin:end+1]
+                    extra.append(("Content-Range", f"bytes {begin}-{end}/{size}"))
+                else:
+                    status, body = "416 Range Not Satisfiable", b""
+                    extra.append(("Content-Range", f"bytes */{size}"))
         if filename.startswith("materialy/"):
             extra.append(("Content-Disposition", f'attachment; filename="{Path(filename).name}"'))
     elif path == "/healthz":
         status, content_type, body = "200 OK", "text/plain", b"ok\n"
     else:
         status, content_type, body = "404 Not Found", "text/plain", b"Not found\n"
-    start_response(status, HEADERS + [("Content-Type", content_type), ("Content-Length", str(len(body)))] + extra)
+    headers = HEADERS
+    if path in HOMEPAGES and status == "200 OK":
+        headers = [(key, value + "; script-src 'self'; media-src 'self'" if key == "Content-Security-Policy" else value)
+                   for key, value in HEADERS]
+    start_response(status, headers + [("Content-Type", content_type), ("Content-Length", str(len(body)))] + extra)
     return [b"" if method == "HEAD" else body]

@@ -1,0 +1,13 @@
+
+html:has(#kasacja-intro[open]){overflow:hidden}
+#kasacja-intro:not([open]){display:none}
+#kasacja-intro[open]{position:fixed;inset:0;box-sizing:border-box;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:#080506;color:#ffe1a3;font:600 16px/1.35 system-ui}
+#kasacja-intro::backdrop{background:#080506}
+#kasacja-intro-video{display:block;width:100%;height:100%;object-fit:contain;background:#080506}
+.kasacja-intro-status{position:absolute;inset:auto max(18px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));width:min(70vw,460px);margin-inline:auto;display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:12px;padding:8px 14px;box-sizing:border-box;color:#ffe1a3;background:#201316f2;border:1px solid #d5ab62;border-radius:12px;font-variant-numeric:tabular-nums}
+.kasacja-intro-status progress{width:100%;height:6px;accent-color:#e9be71}
+.kasacja-intro-spin{width:17px;height:17px;border-radius:50%;border:2px solid #6c4a36;border-top-color:#ffe1a3;animation:kasacja-intro-spin .8s linear infinite}
+@keyframes kasacja-intro-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.kasacja-intro-spin{animation:none}}
+
+.kasacja-intro-credits{max-width:1080px;margin:12px auto 0;padding-inline:16px;line-height:1.55}.kasacja-intro-credits a{color:inherit;text-decoration:underline}
