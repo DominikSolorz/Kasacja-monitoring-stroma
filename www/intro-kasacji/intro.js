@@ -21,6 +21,7 @@
     dialog.close();
   };
   const showProgress = () => {
+    dialog.toggleAttribute("data-nota", video.currentTime >= 22.15);
     const videoPart = video.duration > 0 ? Math.min(1, video.currentTime / video.duration) : 0;
     setProgress(Math.min(99, (pageReady ? 60 : 20) + Math.floor(39 * videoPart)));
   };
