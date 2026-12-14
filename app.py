@@ -19,6 +19,16 @@ ASSETS.update({
     "/intro-kasacji/intro.js": ("intro-kasacji/intro.js", "text/javascript; charset=utf-8"),
     INTRO_FILM: ("intro-kasacji/intro.mp4", "video/mp4"),
 })
+AUDIO_PAGES = {"/dokumenty.html", "/licencja.html"}
+AUDIO_ROUTES = {
+    f"/odsluch/{name}.mp3"
+    for name in ("prywatnosc", "rodo", "konstytucja", "sad", "reklamy", "cookies", "licencja", "regulamin")
+}
+ASSETS.update({route: (route.lstrip("/"), "audio/mpeg") for route in AUDIO_ROUTES})
+ASSETS.update({
+    "/odsluch/odsluch.css": ("odsluch/odsluch.css", "text/css; charset=utf-8"),
+    "/odsluch/odsluch.js": ("odsluch/odsluch.js", "text/javascript; charset=utf-8"),
+})
 HEADERS = [
     ("Content-Security-Policy", "default-src 'none'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"),
     ("X-Content-Type-Options", "nosniff"),
@@ -37,7 +47,7 @@ def app(environ, start_response):
     elif path in ASSETS:
         filename, content_type = ASSETS[path]
         status, body = "200 OK", (ROOT / filename).read_bytes()
-        if path == INTRO_FILM:
+        if path == INTRO_FILM or path in AUDIO_ROUTES:
             size = len(body)
             extra.append(("Accept-Ranges", "bytes"))
             span = re.fullmatch(r"bytes=(\d{0,16})-(\d{0,16})", environ.get("HTTP_RANGE", ""))
@@ -58,7 +68,7 @@ def app(environ, start_response):
     else:
         status, content_type, body = "404 Not Found", "text/plain", b"Not found\n"
     headers = HEADERS
-    if path in HOMEPAGES and status == "200 OK":
+    if (path in HOMEPAGES or path in AUDIO_PAGES) and status == "200 OK":
         headers = [(key, value + "; script-src 'self'; media-src 'self'" if key == "Content-Security-Policy" else value)
                    for key, value in HEADERS]
     start_response(status, headers + [("Content-Type", content_type), ("Content-Length", str(len(body)))] + extra)
