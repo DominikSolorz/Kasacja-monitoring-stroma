@@ -3,7 +3,8 @@
   "use strict";
   const dialog = document.getElementById("kasacja-intro");
   const video = document.getElementById("kasacja-intro-video");
-  if (!dialog || !video || typeof dialog.showModal !== "function") return;
+  const trigger = document.getElementById("kasacja-intro-play");
+  if (!dialog || !video || !trigger || typeof dialog.showModal !== "function") return;
   const progress = document.getElementById("kasacja-intro-progress");
   const label = document.getElementById("kasacja-intro-percent");
   let pageReady = false, clipFinished = false, closed = false, heartbeat = 0, finishing = false;
@@ -62,16 +63,28 @@
   dialog.showModal();
   armWatchdog();
   video.src = video.dataset.src;
-  const play = async () => {
-    try {
-      await video.play();
-    } catch (error) {
+  const play = (fromClick = false) => {
+    // Invoke play() synchronously in the click handler to use the browser’s activation.
+    video.muted = false;
+    return video.play().then(() => {
+      trigger.hidden = true;
+      delete dialog.dataset.waitingSound;
+      armWatchdog();
+    }).catch((error) => {
       if (closed) return;
-      if (error.name !== "NotAllowedError") { dismiss(); return; }
-      // A fresh tab generally cannot autoplay audible video. Keep the intro but respect that policy.
-      video.muted = true;
-      try { await video.play(); } catch { dismiss(); }
-    }
+      if (error.name !== "NotAllowedError" || fromClick) { dismiss(); return; }
+      clearTimeout(heartbeat);
+      dialog.dataset.waitingSound = "";
+      trigger.hidden = false;
+      trigger.focus({ preventScroll: true });
+    });
   };
+  trigger.addEventListener("click", () => {
+    if (closed || trigger.hidden) return;
+    trigger.hidden = true;
+    delete dialog.dataset.waitingSound;
+    armWatchdog();
+    void play(true);
+  });
   void play();
 })();
