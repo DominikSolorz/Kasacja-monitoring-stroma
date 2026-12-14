@@ -26,7 +26,7 @@
 .legal-audio button:focus-visible,
 .legal-audio a:focus-visible {outline:3px solid #fff3da; outline-offset:3px}
 .legal-audio audio {display:block;flex:1 1 270px;width:100%;max-width:100%;min-width:0;height:44px}
-.legal-audio a {display:inline-flex;align-items:center;min-height:44px;color:#ffe1a3;text-decoration:underline}
+.legal-audio > a[href] {display:inline-flex;align-items:center;min-height:44px;color:#ffe1a3;text-decoration:underline}
 .legal-audio .odsluch-error {flex:1 0 100%;margin:0;color:#fff0d6}
 .odsluch-credits {margin:1rem 0;font-size:.925rem}
 .odsluch-credits a {text-decoration:underline}
